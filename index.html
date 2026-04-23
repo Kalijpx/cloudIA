@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cloud IA</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      font-family: Arial, sans-serif;
+  body {
+ background-image: url(https://img.freepik.com/fotos-premium/cavalos-pastando-no-campo-cena-serena-em-preto-e-branco-grama-macia-fundo-desfocado-cenario-natural-atmosfera-pacifica_263366-12004.jpg?semt=ais_hybrid&w=740&q=80);
+    background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: brightness(0.7) contrast(1.2);
+}
+      color: #ffffff;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      padding: 40px 0;
+    }
+
+    .app {
+      width: min(760px, calc(100% - 220px));
+      height: 680px;
+      margin: 0 auto;
+    background: rgba(0, 0, 0, 0.623); /* transparência tipo vidro */
+backdrop-filter: blur(12px); /* efeito glass */
+-webkit-backdrop-filter: blur(12px); /* suporte pra outros navegadores */
+border: 1px solid rgba(255, 255, 255, 0.2); /* leve contorno */
+      border-radius: 34px;
+      padding: 18px 20px 20px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 14px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+    }
+
+    .title {
+      margin: 0;
+      color: #ff1f1f;
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 15px;
+      color: #ffffff;
+    }
+
+    .messages {
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .message {
+      max-width: 72%;
+      border-radius: 18px;
+      padding: 12px 16px;
+      line-height: 1.5;
+      font-size: 14px;
+      word-break: break-word;
+      flex-shrink: 0;
+    }
+
+    .message.assistant {
+      align-self: flex-start;
+      background: #ffffff;
+      color: #ff1f1f;
+    }
+
+    .message.user {
+      align-self: flex-end;
+      background: #1f1f1f;
+      color: #ffffff;
+      border: 1px solid #343434;
+      white-space: pre-wrap;
+    }
+
+    .message p {
+      margin: 0 0 10px;
+    }
+
+    .message p:last-child {
+      margin-bottom: 0;
+    }
+
+    .message ul,
+    .message ol {
+      margin: 0 0 10px 18px;
+      padding: 0;
+    }
+
+    .message li {
+      margin-bottom: 5px;
+    }
+
+    .message strong {
+      font-weight: 700;
+    }
+
+    .message code {
+      font-family: Consolas, monospace;
+      background: rgba(0, 0, 0, 0.08);
+      color: inherit;
+      padding: 2px 5px;
+      border-radius: 5px;
+    }
+
+    .composer {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .composer textarea {
+      width: 100%;
+      min-height: 90px;
+      max-height: 180px;
+      resize: none;
+      border-radius: 18px;
+      border: 2px solid #d5d5d5;
+      background: #ffffff;
+      color: #2b2b2b;
+      padding: 14px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .composer textarea::placeholder {
+      color: #747474;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status {
+      color: #ffffff;
+      font-size: 14px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button {
+      border: 0;
+      border-radius: 14px;
+      padding: 11px 18px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    #clearButton {
+      background: #ffffff;
+      color: #ff1f1f;
+    }
+
+    #sendButton {
+      background: #ff1f1f;
+      color: #ffffff;
+    }
+
+    button:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    @media (max-width: 900px) {
+      body {
+        padding: 18px 0;
+      }
+
+      .app {
+        width: min(100%, calc(100% - 24px));
+        height: calc(100vh - 36px);
+        border-radius: 24px;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .message {
+        max-width: 100%;
+      }
+
+      .footer {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .actions {
+        justify-content: stretch;
+      }
+
+      .actions button {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1 class="title">Cloud IA</h1>
+      <p class="subtitle">Esse chat foi criado para tirar suas duvidas.</p>
+    </header>
+
+    <section id="messages" class="messages" aria-live="polite"></section>
+
+    <form id="chatForm" class="composer">
+      <textarea id="messageInput" placeholder="Digite sua mensagem..." required></textarea>
+      <div class="footer">
+        <div id="status" class="status">Pronto</div>
+        <div class="actions">
+          <button id="clearButton" type="button">Limpar</button>
+          <button id="sendButton" type="submit">Enviar</button>
+        </div>
+      </div>
+    </form>
+  </main>
+
+  <script>
+    const messages = document.getElementById("messages");
+    const form = document.getElementById("chatForm");
+    const input = document.getElementById("messageInput");
+    const statusLabel = document.getElementById("status");
+    const sendButton = document.getElementById("sendButton");
+    const clearButton = document.getElementById("clearButton");
+
+    function setStatus(text) {
+      statusLabel.textContent = text;
+    }
+
+    function resizeTextarea() {
+      input.style.height = "auto";
+      input.style.height = `${Math.min(input.scrollHeight, 180)}px`;
+    }
+
+    function escapeHtml(text) {
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function inlineMarkdown(text) {
+      return text
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    }
+
+    function markdownToHtml(text) {
+      const safe = escapeHtml(text).replace(/\r/g, "");
+      const lines = safe.split("\n");
+      const html = [];
+      let inUl = false;
+      let inOl = false;
+
+      function closeLists() {
+        if (inUl) {
+          html.push("</ul>");
+          inUl = false;
+        }
+        if (inOl) {
+          html.push("</ol>");
+          inOl = false;
+        }
+      }
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+
+        if (!trimmed) {
+          closeLists();
+          continue;
+        }
+
+        const ulMatch = trimmed.match(/^[-*]\s+(.+)/);
+        const olMatch = trimmed.match(/^\d+\.\s+(.+)/);
+
+        if (ulMatch) {
+          if (inOl) {
+            html.push("</ol>");
+            inOl = false;
+          }
+          if (!inUl) {
+            html.push("<ul>");
+            inUl = true;
+          }
+          html.push(`<li>${inlineMarkdown(ulMatch[1])}</li>`);
+          continue;
+        }
+
+        if (olMatch) {
+          if (inUl) {
+            html.push("</ul>");
+            inUl = false;
+          }
+          if (!inOl) {
+            html.push("<ol>");
+            inOl = true;
+          }
+          html.push(`<li>${inlineMarkdown(olMatch[1])}</li>`);
+          continue;
+        }
+
+        closeLists();
+        html.push(`<p>${inlineMarkdown(trimmed)}</p>`);
+      }
+
+      closeLists();
+      return html.join("");
+    }
+
+    function addMessage(role, text) {
+      const el = document.createElement("div");
+      el.className = `message ${role}`;
+
+      if (role === "assistant") {
+        el.innerHTML = markdownToHtml(text);
+      } else {
+        el.textContent = text;
+      }
+
+      messages.appendChild(el);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    function resetChat() {
+      messages.innerHTML = "";
+      addMessage("assistant", "Oi! Eu estou pronto pra tirar sua duvida.");
+      setStatus("Pronto");
+    }
+
+    async function generateReply(userMessage) {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ message: userMessage })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Falha ao consultar a API.");
+      }
+
+      return data.reply;
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const userMessage = input.value.trim();
+      if (!userMessage) return;
+
+      addMessage("user", userMessage);
+      input.value = "";
+      resizeTextarea();
+      setStatus("Respondendo...");
+      sendButton.disabled = true;
+      clearButton.disabled = true;
+
+      try {
+        const reply = await generateReply(userMessage);
+        addMessage("assistant", reply);
+        setStatus("Pronto");
+      } catch (error) {
+        addMessage("assistant", error.message || "Erro ao responder.");
+        setStatus("Erro");
+      } finally {
+        sendButton.disabled = false;
+        clearButton.disabled = false;
+        input.focus();
+      }
+    });
+
+    clearButton.addEventListener("click", resetChat);
+    input.addEventListener("input", resizeTextarea);
+
+    resetChat();
+    resizeTextarea();
+  </script>
+</body>
+</html>
